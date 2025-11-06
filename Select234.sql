@@ -11,35 +11,33 @@ select alias from singer
 where alias not like '% %';
 
 select name from track 
-where name like '%my%' or name like '%My%';  
+where name ilike '% my %' or name ilike '% my' or name  ilike 'my %' or name ilike 'my';  
 
 select g.name, count(singer_id) from singergenre sg
 left join genre g on sg.genre_id = g.id
 group by g.name;
 
-select a.id, a.name, a.year, count(t.id) from album a
+select count(t.id) from album a
 left join track t on t.albumid = a.id 
-where a.year between 2019 and 2020
-group by a.id
-order by a.id;
+where a.year between 2019 and 2020;
 
 select a.name, avg(t.duration) from track t
 left join album a on a.id = t.albumid 
 group by a.name
 order by avg(t.duration);
 
-select distinct s.alias from albumsinger als
-left join singer s on s.id = als.singer_id
-where als.singer_id in (select als.album_id from albumsinger als
+select distinct s.alias from singer s
+where s.id not in (select als.singer_id from albumsinger als
 left join album a on a.id = als.album_id
-where not a.year = 2020)
+where a.year = 2020)
 
-select c.name from collection c
-where c.id in (select ct.collection_id from collectiontrack ct
-where ct.track_id in (select t.id from track t 
-where t.albumid in (select als.album_id from albumsinger als
-where als.singer_id in (select s.id from singer s
-where s.alias = 'Witnesses'))));
+select distinct c.name from collection c
+join collectiontrack ct on c.id = ct.collection_id 
+join track t on t.id = ct.track_id 
+join album a on a.id = t.albumid 
+join albumsinger als on als.album_id = t.albumid 
+join singer s on s.id = als.singer_id 
+where s.alias = 'Witnesses';
 
 select a.name from albumsinger als
 left join album a on a.id = als.album_id 
